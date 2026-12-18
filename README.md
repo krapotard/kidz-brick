@@ -1,5 +1,8 @@
 # Kidz-Y1 - Kids MP3 Player
 
+> **Kidz Brick** is a fork of this project with a LEGO-brick interface, FM radio, audiobook chapters and a flashable ROM. See [KIDZ_BRICK.md](KIDZ_BRICK.md). Original work by [pcorbel](https://github.com/pcorbel/kidz-y1), Apache 2.0.
+
+
 A simple MP3 player designed for kids
 
 ## 📱 What is Kidz-Y1?
