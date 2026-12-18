@@ -2,10 +2,18 @@ package com.kidz.y1.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 
 import com.kidz.y1.R;
+import com.kidz.y1.utils.Sfx;
 import com.kidz.y1.utils.Constants;
 import com.kidz.y1.utils.ImageHelper;
 import com.kidz.y1.utils.NavigationHelper;
@@ -46,6 +54,15 @@ public abstract class CoverFlowActivity extends BaseActivity {
         errorMessageText = mainContentLayout.findViewById(R.id.errorMessageText);
         topBarText.setVisibility(View.VISIBLE);
         topBarIcon.setVisibility(View.GONE);
+        String title = getScreenTitle();
+        if (title != null) {
+            // Header as in the design: title on the left, "3 / 32" counter on the right.
+            volumeIcon.setVisibility(View.GONE);
+            topBarText.setText(title);
+            topBarText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            topBarText.setPadding((int) (16 * getResources().getDisplayMetrics().density), 0, 0, 0);
+            topBarCounter.setVisibility(View.VISIBLE);
+        }
         setupCoverFlowView();
     }
 
@@ -99,11 +116,31 @@ public abstract class CoverFlowActivity extends BaseActivity {
         if (savedIndex >= 0 && savedIndex < items.size()) {
             selectedIndex = savedIndex;
         } else {
-            selectedIndex = 0;
+            selectedIndex = getDefaultSelectedIndex();
         }
     }
 
+    /** Index selected when the screen is opened without an explicit selection. */
+    protected int getDefaultSelectedIndex() {
+        return 0;
+    }
+
     protected abstract String getSelectionExtraKey();
+
+    /** Header title shown on the left of the top bar; null keeps the old centred "n/N" header. */
+    protected String getScreenTitle() {
+        return null;
+    }
+
+    /** Small line above the item name under the covers (e.g. the artist); null for none. */
+    protected String getItemSubtitle(File item) {
+        return null;
+    }
+
+    /** True to show brick numbers (1, 2, 3...) instead of cover images. */
+    protected boolean useNumberedCovers() {
+        return false;
+    }
 
     private void setupCoverFlowView() {
         this.imageType = getImageType();
@@ -143,13 +180,27 @@ public abstract class CoverFlowActivity extends BaseActivity {
         }
         int coverSize = calculateCoverSize();
         ImageHelper.ImageType helperImageType = ImageHelper.ImageType.valueOf(imageType.name());
+        coverFlowView.setNumbered(useNumberedCovers());
         coverFlowView.setCoversFromSources(items, helperImageType, coverSize);
         coverFlowView.setSelectedIndexWithoutAnimation(selectedIndex);
     }
 
     private void updateBottomBarText() {
         if (items != null && !items.isEmpty() && selectedIndex >= 0 && selectedIndex < items.size()) {
-            bottomBarText.setText(getItemName(items.get(selectedIndex)));
+            File it = items.get(selectedIndex);
+            String name = getItemName(it);
+            String sub = getItemSubtitle(it);
+            if (sub == null || sub.length() == 0) {
+                bottomBarText.setText(name);
+            } else {
+                SpannableStringBuilder sb = new SpannableStringBuilder();
+                sb.append(sub).append("\n").append(name);
+                sb.setSpan(new AbsoluteSizeSpan(15, true), 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new ForegroundColorSpan(0xFFC9CED6), 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new AbsoluteSizeSpan(name.length() > 24 ? 17 : 22, true), sub.length() + 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new StyleSpan(Typeface.BOLD), sub.length() + 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                bottomBarText.setText(sb);
+            }
         }
     }
 
@@ -157,7 +208,11 @@ public abstract class CoverFlowActivity extends BaseActivity {
         if (items != null && !items.isEmpty()) {
             int current = selectedIndex + 1;
             int total = items.size();
-            topBarText.setText(current + "/" + total);
+            if (getScreenTitle() != null) {
+                topBarCounter.setText(current + " / " + total);
+            } else {
+                topBarText.setText(current + "/" + total);
+            }
         }
     }
 
@@ -175,10 +230,12 @@ public abstract class CoverFlowActivity extends BaseActivity {
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+            Sfx.init(this); Sfx.play();
             coverFlowView.scrollToPrevious();
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
+            Sfx.init(this); Sfx.play();
             coverFlowView.scrollToNext();
             return true;
         }

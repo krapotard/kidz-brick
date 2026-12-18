@@ -22,7 +22,14 @@ public class ProfilesActivity extends CoverFlowActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
+
+        // Tile home screen replaces the profile cover flow
+        startActivity(new Intent(this, HomeActivity.class));
+        finish();
+        if (true) {
+            return;
+        }
+
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
         
         viewModel.getProfiles().observe(this, this::onProfilesLoaded);
@@ -99,7 +106,7 @@ public class ProfilesActivity extends CoverFlowActivity {
         if (viewModel != null) {
             return viewModel.getEmptyMessage();
         }
-        return "No profiles found";
+        return "Aucun profil trouvé";
     }
 
     @Override

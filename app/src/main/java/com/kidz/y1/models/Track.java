@@ -1,5 +1,7 @@
 package com.kidz.y1.models;
 
+import com.kidz.y1.utils.Constants;
+
 import java.io.File;
 
 /**
@@ -13,11 +15,7 @@ public class Track {
     public Track(File file, Album album) {
         this.file = file;
         String fileName = file.getName();
-        if (fileName.toLowerCase().endsWith(".mp3")) {
-            this.name = fileName.substring(0, fileName.length() - 4);
-        } else {
-            this.name = fileName;
-        }
+        this.name = Constants.stripAudioExtension(fileName);
         this.album = album;
     }
 

@@ -43,7 +43,7 @@ public class AlbumsActivity extends CoverFlowActivity {
             }
             selectedIndex = 0;
             updateDisplay();
-            showErrorMessage("Invalid profile directory");
+            showErrorMessage("Dossier de profil invalide");
         }
         
         viewModel.getAlbums().observe(this, this::onAlbumsLoaded);
@@ -100,12 +100,27 @@ public class AlbumsActivity extends CoverFlowActivity {
 
     @Override
     protected String getEmptyMessage() {
-        return "No albums found";
+        return "Aucun album trouvé";
     }
 
     @Override
+    protected String getScreenTitle() {
+        return "Albums";
+    }
+
+    /** Folder names like "Artiste - Album": artist goes on the small line, album on the big one. */
+    @Override
     protected String getItemName(File item) {
-        return item.getName();
+        String n = item.getName();
+        int i = n.indexOf(" - ");
+        return i > 0 && i + 3 < n.length() ? n.substring(i + 3).trim() : n;
+    }
+
+    @Override
+    protected String getItemSubtitle(File item) {
+        String n = item.getName();
+        int i = n.indexOf(" - ");
+        return i > 0 && i + 3 < n.length() ? n.substring(0, i).trim() : null;
     }
 
     @Override
@@ -122,6 +137,22 @@ public class AlbumsActivity extends CoverFlowActivity {
         if (selectedIndex >= 0 && selectedIndex < albums.size()) {
             Album selectedAlbum = albums.get(selectedIndex);
             int profileIndex = getIntent().getIntExtra(Constants.EXTRA_PROFILE_SELECTED_INDEX, -1);
+            // Only one track: nothing to choose, go straight to playback
+            List<File> albumTracks = com.kidz.y1.utils.MusicFileScanner.scanTracks(selectedAlbum.getDirectory());
+            if (albumTracks.size() == 1) {
+                Intent play = NavigationHelper.createNowPlayingIntent(
+                        this,
+                        albumTracks.get(0),
+                        profile.getDirectory(),
+                        selectedAlbum.getDirectory(),
+                        profileIndex,
+                        selectedIndex,
+                        0
+                );
+                startActivity(play);
+                finish();
+                return;
+            }
             Intent intent = NavigationHelper.createTracksIntent(
                     this, 
                     profile.getDirectory(), 

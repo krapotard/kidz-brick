@@ -61,14 +61,18 @@ public class ImageHelper {
             }
         }
 
+        if (type != ImageType.TRACK) {
+            String inside = findCoverInside(directory);
+            if (inside != null) {
+                return inside;
+            }
+        }
+
         if (type == ImageType.ALBUM) {
             List<File> tracks = MusicFileScanner.scanTracks(directory);
             if (tracks != null && !tracks.isEmpty()) {
                 for (File track : tracks) {
-                    String trackName = track.getName();
-                    if (trackName.toLowerCase().endsWith(Constants.MP3_EXTENSION)) {
-                        trackName = trackName.substring(0, trackName.length() - 4);
-                    }
+                    String trackName = Constants.stripAudioExtension(track.getName());
                     for (String ext : Constants.IMAGE_EXTENSIONS) {
                         File imageFile = new File(directory, trackName + ext);
                         if (imageFile.exists() && imageFile.isFile()) {
@@ -84,6 +88,10 @@ public class ImageHelper {
         }
 
         if (type == ImageType.TRACK && directory.isFile()) {
+            String sidecar = findSidecarCover(directory);
+            if (sidecar != null) {
+                return sidecar;
+            }
             String id3Path = extractId3ArtPath(directory);
             if (id3Path != null) {
                 return id3Path;
@@ -103,13 +111,55 @@ public class ImageHelper {
      * @param mp3File the MP3 file to extract ID3 art from
      * @return the ID3 art path string, or null if not found
      */
+    /**
+     * Looks for cover.jpg / Folder.jpg (any case, png/jpg/jpeg) inside the given folder.
+     */
+    private static String findCoverInside(File directory) {
+        if (directory == null || !directory.isDirectory()) {
+            return null;
+        }
+        File[] files = directory.listFiles();
+        if (files == null) {
+            return null;
+        }
+        for (String wanted : Constants.COVER_FILE_NAMES) {
+            for (File f : files) {
+                if (!f.isFile() || f.getName().startsWith(Constants.HIDDEN_FILE_PREFIX)) {
+                    continue;
+                }
+                String lower = f.getName().toLowerCase();
+                for (String ext : Constants.IMAGE_EXTENSIONS) {
+                    if (lower.equals(wanted + ext.toLowerCase())) {
+                        return f.getAbsolutePath();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Cover next to an audio file with the same base name: "HP1.m4b" -> "HP1.jpg" / "HP1.png". Cheap (no media parsing). */
+    public static String findSidecarCover(File audioFile) {
+        if (audioFile == null || !audioFile.isFile()) {
+            return null;
+        }
+        String base = Constants.stripAudioExtension(audioFile.getName());
+        for (String ext : Constants.IMAGE_EXTENSIONS) {
+            File sidecar = new File(audioFile.getParentFile(), base + ext);
+            if (sidecar.exists() && sidecar.isFile()) {
+                return sidecar.getAbsolutePath();
+            }
+        }
+        return null;
+    }
+
     private static String extractId3ArtPath(File mp3File) {
         if (mp3File == null || !mp3File.exists() || !mp3File.isFile()) {
             return null;
         }
         
         String fileName = mp3File.getName().toLowerCase();
-        if (!fileName.endsWith(Constants.MP3_EXTENSION)) {
+        if (!Constants.isAudioFile(fileName)) {
             return null;
         }
         

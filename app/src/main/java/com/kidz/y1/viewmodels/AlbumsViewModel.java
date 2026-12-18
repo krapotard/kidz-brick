@@ -43,7 +43,7 @@ public class AlbumsViewModel extends ViewModel {
      */
     public void loadAlbums() {
         if (profile == null) {
-            errorMessage.setValue("No profile selected");
+            errorMessage.setValue("Aucun profil choisi");
             return;
         }
 

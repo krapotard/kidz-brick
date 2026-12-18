@@ -45,6 +45,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        startActivity(new Intent(this, HomeActivity.class));
+        finish();
+        if (true) {
+            return;
+        }
         setContentView(R.layout.activity_main);
         
         initTitleText = findViewById(R.id.initTitleText);
@@ -57,8 +62,55 @@ public class MainActivity extends AppCompatActivity {
         progressText.setVisibility(View.GONE);
         progressBar.setVisibility(View.GONE);
         
+        // Self-update: if Kidz/update.apk exists on the storage, install it and stop here
+        if (trySelfUpdate()) {
+            progressText.setVisibility(View.VISIBLE);
+            progressText.setText("Mise à jour…");
+            return;
+        }
+
         // Start collecting and warming cache
         startCacheWarming();
+    }
+
+    /**
+     * Installs <storage>/Kidz/update.apk (system uid allows pm install) then restarts Kidz.
+     * The file is renamed to update.apk.done first so a failure can never loop.
+     */
+    private boolean trySelfUpdate() {
+        try {
+            File dir = new File(android.os.Environment.getExternalStorageDirectory(), Constants.KIDZ_DIRECTORY_NAME);
+            File apk = new File(dir, "update.apk");
+            if (!apk.isFile()) {
+                return false;
+            }
+            File done = new File(dir, "update.apk.done");
+            if (done.exists()) {
+                done.delete();
+            }
+            if (!apk.renameTo(done)) {
+                android.widget.Toast.makeText(this,
+                        "Mise à jour impossible : écriture refusée sur le stockage",
+                        android.widget.Toast.LENGTH_LONG).show();
+                return false;
+            }
+            android.widget.Toast.makeText(this, "Mise à jour de Kidz…",
+                    android.widget.Toast.LENGTH_LONG).show();
+            final String cmd = "pm install -r " + done.getAbsolutePath()
+                    + " > " + new File(dir, "update.log").getAbsolutePath() + " 2>&1;"
+                    + " am start -n com.kidz.y1/.activities.MainActivity";
+            new Thread(() -> {
+                try {
+                    Runtime.getRuntime().exec(new String[] {"sh", "-c", cmd}).waitFor();
+                } catch (Exception e) {
+                    Logger.e("MainActivity", "Self-update failed", e);
+                }
+            }).start();
+            return true;
+        } catch (Exception e) {
+            Logger.e("MainActivity", "Self-update check failed", e);
+            return false;
+        }
     }
 
     private void startCacheWarming() {
@@ -67,7 +119,7 @@ public class MainActivity extends AppCompatActivity {
                 // Show "Listing files" message and empty progress bar during collection phase
                 mainHandler.post(() -> {
                     progressText.setVisibility(View.VISIBLE);
-                    progressText.setText("Listing files…");
+                    progressText.setText("Recherche des fichiers…");
                     progressBar.setVisibility(View.VISIBLE);
                     progressBar.setProgress(0);
                 });

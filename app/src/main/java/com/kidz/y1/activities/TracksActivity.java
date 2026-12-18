@@ -92,17 +92,57 @@ public class TracksActivity extends CoverFlowActivity {
     }
 
     @Override
+    protected boolean useNumberedCovers() {
+        return true;
+    }
+
+    @Override
+    protected int getDefaultSelectedIndex() {
+        try {
+            if (album != null && album.getDirectory() != null && items != null) {
+                String last = com.kidz.y1.utils.ResumeStore.getLastTrack(this, album.getDirectory());
+                if (last != null) {
+                    for (int i = 0; i < items.size(); i++) {
+                        if (items.get(i).getAbsolutePath().equals(last)) {
+                            return i;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return 0;
+    }
+
+    @Override
     protected String getEmptyMessage() {
-        return "No tracks found";
+        // Diagnostic: show what Kidz actually sees in the folder
+        StringBuilder sb = new StringBuilder("Aucune piste trouvée");
+        try {
+            if (album != null && album.getDirectory() != null) {
+                File dir = album.getDirectory();
+                File[] files = dir.listFiles();
+                sb.append("\n").append(dir.getName());
+                if (files == null) {
+                    sb.append("\n(dossier illisible)");
+                } else {
+                    sb.append("\n").append(files.length).append(" fichier(s)");
+                    int shown = 0;
+                    for (File f : files) {
+                        if (shown++ >= 3) { break; }
+                        sb.append("\n").append(f.isFile() ? "F " : "D ").append(f.getName());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            sb.append("\n").append(e);
+        }
+        return sb.toString();
     }
 
     @Override
     protected String getItemName(File item) {
-        String name = item.getName();
-        if (name.toLowerCase().endsWith(Constants.MP3_EXTENSION)) {
-            name = name.substring(0, name.length() - 4);
-        }
-        return name;
+        return Constants.stripAudioExtension(item.getName());
     }
 
     @Override

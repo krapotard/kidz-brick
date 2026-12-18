@@ -124,7 +124,7 @@ public class MusicFileScanner {
         for (File file : files) {
             if (file != null && file.isFile() && !file.getName().startsWith(Constants.HIDDEN_FILE_PREFIX)) {
                 String fileName = file.getName().toLowerCase();
-                if (fileName.endsWith(Constants.MP3_EXTENSION)) {
+                if (Constants.isAudioFile(fileName)) {
                     tracks.add(file);
                 }
             }

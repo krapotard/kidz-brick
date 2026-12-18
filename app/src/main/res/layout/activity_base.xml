@@ -10,7 +10,7 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="44dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/text_dark"
             android:visibility="gone" />
@@ -48,6 +48,16 @@
             android:scaleType="fitCenter"
             android:visibility="invisible" />
 
+        <TextView
+            android:id="@+id/topBarCounter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_dark"
+            android:visibility="gone" />
+
         <ImageView
             android:id="@+id/batteryIcon"
             android:layout_width="24dp"
@@ -65,7 +75,7 @@
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="60dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -75,7 +85,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:textSize="18sp"
+            android:textSize="19sp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:textColor="@color/text_dark"
             android:textStyle="bold" />
 
@@ -83,8 +95,9 @@
             android:id="@+id/currentTimeText"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:textSize="18sp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="10dp"
+            android:textSize="20sp"
             android:textColor="@color/text_dark"
             android:textStyle="bold"
             android:gravity="start"
@@ -94,9 +107,14 @@
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="16dp"
             android:layout_weight="1"
             style="?android:attr/progressBarStyleHorizontal"
+            android:progressDrawable="@drawable/progress_brick"
+            android:minHeight="16dp"
+            android:maxHeight="16dp"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
             android:max="1000"
             android:progress="0"
             android:visibility="gone" />
@@ -105,8 +123,9 @@
             android:id="@+id/totalTimeText"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:textSize="18sp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginStart="10dp"
+            android:textSize="20sp"
             android:textColor="@color/text_dark"
             android:textStyle="bold"
             android:gravity="end"

@@ -21,10 +21,12 @@ import com.kidz.y1.R;
 import com.kidz.y1.utils.ImageHelper;
 import com.kidz.y1.utils.MusicFileScanner;
 import com.kidz.y1.utils.NavigationHelper;
+import com.kidz.y1.utils.ChapterReader;
 import com.kidz.y1.utils.Constants;
 import com.kidz.y1.utils.GlideOptionsCache;
 import com.kidz.y1.utils.Logger;
 import com.kidz.y1.utils.ProgressUpdateObserver;
+import com.kidz.y1.utils.ResumeStore;
 import com.kidz.y1.utils.VolumeManager;
 
 import java.io.File;
@@ -33,8 +35,27 @@ import java.util.List;
 public class NowPlayingActivity extends BaseActivity {
     private ImageView coverView;
     private TextView titleText;
+    private com.kidz.y1.views.LectureLayout lecture;
+    private final android.os.Handler tickHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            refreshLecture();
+            tickHandler.postDelayed(this, 250);
+        }
+    };
 
     private MediaPlayer mediaPlayer;
+    private List<ChapterReader.Chapter> chapters = new java.util.ArrayList<>();
+    private boolean longSeekDone = false;
+    private boolean resumable = false;
+    private final android.os.Handler saveHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable saveRunnable = new Runnable() {
+        @Override
+        public void run() {
+            savePositionNow();
+            saveHandler.postDelayed(this, 5000);
+        }
+    };
     private boolean isPlaying = false;
     private File trackFile;
     private File albumDirectory;
@@ -99,8 +120,8 @@ public class NowPlayingActivity extends BaseActivity {
         albumDirectory = NavigationHelper.getAlbumDirectory(getIntent());
         trackIndex = NavigationHelper.getSelectedIndex(getIntent(), Constants.EXTRA_TRACK_SELECTED_INDEX, 0);
 
-        coverView = findViewById(R.id.coverView);
-        titleText = findViewById(R.id.titleText);
+        lecture = findViewById(R.id.lectureLayout);
+        coverView = lecture.getCoverView();
         if (mainContentLayout != null) {
             errorMessageText = mainContentLayout.findViewById(R.id.errorMessageText);
         }
@@ -108,13 +129,15 @@ public class NowPlayingActivity extends BaseActivity {
         topBarIcon.setVisibility(View.GONE);
         topBarText.setVisibility(View.GONE);
 
-        coverSize = calculateCoverSize();
-        ViewGroup.LayoutParams params = coverView.getLayoutParams();
-        params.width = coverSize;
-        params.height = coverSize;
-        coverView.setLayoutParams(params);
-        coverView.setBackgroundColor(0xFF000000);
+        {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            int areaH = dm.heightPixels - (int) (44 * dm.density);
+            coverSize = com.kidz.y1.views.LectureLayout.coverSizeFor(dm.widthPixels, areaH);
+        }
+        coverView.setBackgroundColor(0xFF1E2227);
         coverView.setImageDrawable(null);
+        lecture.setTexts(Constants.stripAudioExtension(trackFile != null ? trackFile.getName() : ""),
+                albumDirectory != null ? albumDirectory.getName() : "");
 
         loadTrackInfoAsync();
     }
@@ -122,17 +145,19 @@ public class NowPlayingActivity extends BaseActivity {
     @Override
     protected void setupTopBar() {
         super.setupTopBar();
-        playPauseIcon.setVisibility(View.VISIBLE);
-        updatePlayPauseIcon();
+        volumeIcon.setVisibility(View.GONE);
+        playPauseIcon.setVisibility(View.GONE);
+        topBarIcon.setVisibility(View.GONE);
+        topBarText.setVisibility(View.VISIBLE);
+        topBarText.setText("Lecture");
+        topBarText.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        topBarText.setPadding((int) (16 * getResources().getDisplayMetrics().density), 0, 0, 0);
     }
 
     @Override
     protected void setupBottomBar() {
         super.setupBottomBar();
-        bottomBarText.setVisibility(View.GONE);
-        currentTimeText.setVisibility(View.VISIBLE);
-        progressBar.setVisibility(View.VISIBLE);
-        totalTimeText.setVisibility(View.VISIBLE);
+        bottomBar.setVisibility(View.GONE);
     }
 
     private void loadTrackInfoAsync() {
@@ -217,7 +242,7 @@ public class NowPlayingActivity extends BaseActivity {
      */
     private boolean validateTrackFile() {
         if (trackFile == null || !trackFile.exists()) {
-            showError("Music file not found");
+            showError("Fichier introuvable");
             return false;
         }
         return true;
@@ -231,6 +256,16 @@ public class NowPlayingActivity extends BaseActivity {
         mediaPlayer = new MediaPlayer();
         mediaPlayer.setDataSource(trackFile.getAbsolutePath());
         mediaPlayer.prepare();
+        chapters = ChapterReader.read(trackFile);
+        resumable = ResumeStore.isResumable(trackFile, !chapters.isEmpty(), mediaPlayer.getDuration());
+        if (resumable) {
+            ResumeStore.saveLastTrack(this, albumDirectory, trackFile);
+            int saved = ResumeStore.getPosition(this, trackFile);
+            int dur = mediaPlayer.getDuration();
+            if (saved > 5000 && saved < dur - 10000) {
+                mediaPlayer.seekTo(Math.max(0, saved - 3000));
+            }
+        }
     }
 
     /**
@@ -247,6 +282,10 @@ public class NowPlayingActivity extends BaseActivity {
     private void startMediaPlayback() {
         mediaPlayer.start();
         isPlaying = true;
+        saveHandler.removeCallbacks(saveRunnable);
+        if (resumable) {
+            saveHandler.postDelayed(saveRunnable, 5000);
+        }
         acquireWakeLock();
         updatePlayPauseIcon();
     }
@@ -256,6 +295,11 @@ public class NowPlayingActivity extends BaseActivity {
      */
     private void onPlaybackComplete() {
         isPlaying = false;
+        saveHandler.removeCallbacks(saveRunnable);
+        if (resumable && trackFile != null) {
+            ResumeStore.clearPosition(this, trackFile);
+        }
+        resumable = false;
         releaseWakeLock();
         if (progressUpdateObserver != null) {
             getLifecycle().removeObserver(progressUpdateObserver);
@@ -269,13 +313,7 @@ public class NowPlayingActivity extends BaseActivity {
      * Updates progress UI when playback completes.
      */
     private void updateProgressOnComplete() {
-        if (mediaPlayer != null && progressBar != null && currentTimeText != null) {
-            int duration = mediaPlayer.getDuration();
-            if (duration > 0) {
-                progressBar.setProgress(1000);
-                currentTimeText.setText(formatTime(duration, duration));
-            }
-        }
+        refreshLecture();
     }
 
     /**
@@ -285,29 +323,46 @@ public class NowPlayingActivity extends BaseActivity {
     private void handlePlaybackError(Exception e) {
         android.util.Log.e("NowPlayingActivity", "Playback error: " + e.getMessage(), e);
         releaseMediaPlayer();
-        showError("Music file unsupported");
+        showError("Format non pris en charge");
     }
 
     private void showError(String errorMessage) {
         showErrorMessage(errorMessage);
-        if (coverView != null) {
-            coverView.setVisibility(View.GONE);
+        if (lecture != null) {
+            lecture.setVisibility(View.GONE);
         }
         if (titleText != null) {
             titleText.setVisibility(View.GONE);
         }
-        if (playPauseIcon != null) {
-            playPauseIcon.setVisibility(View.GONE);
-        }
     }
 
     private void setupProgressObserver() {
-        if (mediaPlayer != null && progressBar != null && currentTimeText != null && totalTimeText != null) {
-            if (progressUpdateObserver != null) {
-                getLifecycle().removeObserver(progressUpdateObserver);
+        tickHandler.removeCallbacks(tick);
+        if (mediaPlayer != null) {
+            tickHandler.post(tick);
+        }
+    }
+
+    /** Pushes the player state (position, chapter title, volume) into the Lecture screen. */
+    private void refreshLecture() {
+        if (lecture == null || mediaPlayer == null) {
+            return;
+        }
+        try {
+            int pos = mediaPlayer.getCurrentPosition();
+            int dur = mediaPlayer.getDuration();
+            float frac = dur > 0 ? pos / (float) dur : 0f;
+            int cap = com.kidz.y1.utils.KidzSettings.maxVolume(this, android.media.AudioManager.STREAM_MUSIC);
+            int vol = audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+            lecture.setState(isPlaying, frac, formatTime(pos, dur), formatTime(dur, dur), vol / (float) cap);
+            if (!chapters.isEmpty()) {
+                int idx = chapterIndexAt(pos);
+                String ct = chapters.get(idx).title;
+                String name = (ct == null || ct.isEmpty()) ? "Chapitre " + (idx + 1) : ct;
+                lecture.setTexts(name, (idx + 1) + " / " + chapters.size() + "  ·  "
+                        + (albumDirectory != null ? albumDirectory.getName() : ""));
             }
-            progressUpdateObserver = new ProgressUpdateObserver(mediaPlayer, progressBar, currentTimeText, totalTimeText);
-            getLifecycle().addObserver(progressUpdateObserver);
+        } catch (IllegalStateException ignored) {
         }
     }
 
@@ -326,6 +381,7 @@ public class NowPlayingActivity extends BaseActivity {
 
     @Deprecated
     private void updateProgress() {
+        refreshLecture();
     }
 
     private String formatTime(int milliseconds, int totalDuration) {
@@ -344,17 +400,19 @@ public class NowPlayingActivity extends BaseActivity {
     }
 
     private void updatePlayPauseIcon() {
-        String iconName = isPlaying ? Constants.IC_PAUSE : Constants.IC_PLAY;
-        int resId = getThemeDrawableResource(iconName);
-        if (resId != 0) {
-            playPauseIcon.setImageResource(resId);
-            playPauseIcon.setVisibility(View.VISIBLE);
-        }
+        refreshLecture();
+    }
+
+    @Override
+    protected void updateVolumeIcon() {
+        refreshLecture();
     }
 
     private void handlePlayPause() {
         if (mediaPlayer == null)
             return;
+        com.kidz.y1.utils.Sfx.init(this);
+        com.kidz.y1.utils.Sfx.play();
         if (isPlaying) {
             mediaPlayer.pause();
             isPlaying = false;
@@ -368,7 +426,25 @@ public class NowPlayingActivity extends BaseActivity {
         updatePlayPauseIcon();
     }
 
+    private void savePositionNow() {
+        if (resumable && mediaPlayer != null && trackFile != null) {
+            try {
+                ResumeStore.savePosition(this, trackFile, mediaPlayer.getCurrentPosition());
+            } catch (IllegalStateException ignored) {
+            }
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        savePositionNow();
+        super.onPause();
+    }
+
     private void releaseMediaPlayer() {
+        tickHandler.removeCallbacks(tick);
+        savePositionNow();
+        saveHandler.removeCallbacks(saveRunnable);
         if (progressUpdateObserver != null) {
             getLifecycle().removeObserver(progressUpdateObserver);
             progressUpdateObserver = null;
@@ -411,10 +487,79 @@ public class NowPlayingActivity extends BaseActivity {
         int profileIndex = NavigationHelper.getSelectedIndex(getIntent(), Constants.EXTRA_PROFILE_SELECTED_INDEX, -1);
         int albumIndex = NavigationHelper.getSelectedIndex(getIntent(), Constants.EXTRA_ALBUM_SELECTED_INDEX, -1);
 
-        Intent intent = NavigationHelper.createTracksBackIntent(this, profileDir, albumDir, profileIndex, albumIndex);
-        intent.putExtra(Constants.EXTRA_TRACK_SELECTED_INDEX, trackIndex);
+        Intent intent;
+        if (profileDir != null && com.kidz.y1.utils.MusicFileScanner.scanTracks(albumDir).size() == 1) {
+            // Single-track album: the track list was skipped on the way in, skip it on the way back too
+            intent = NavigationHelper.createAlbumsBackIntent(this, profileDir, profileIndex);
+            intent.putExtra(Constants.EXTRA_ALBUM_SELECTED_INDEX, albumIndex);
+        } else {
+            intent = NavigationHelper.createTracksBackIntent(this, profileDir, albumDir, profileIndex, albumIndex);
+            intent.putExtra(Constants.EXTRA_TRACK_SELECTED_INDEX, trackIndex);
+        }
         startActivity(intent);
         finish();
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        // Long press on next/previous = seek inside the chapter (short press = change chapter)
+        if (!chapters.isEmpty() && mediaPlayer != null && event.getRepeatCount() > 0
+                && (keyCode == KeyEvent.KEYCODE_MEDIA_NEXT || keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS)) {
+            longSeekDone = true;
+            if (keyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
+                seekForward(Constants.SEEK_STEP_SECONDS);
+            } else {
+                seekBackward(Constants.SEEK_STEP_SECONDS);
+            }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    /** Index of the chapter containing the given position (ms). */
+    private int chapterIndexAt(int posMs) {
+        int idx = 0;
+        for (int i = 0; i < chapters.size(); i++) {
+            if (chapters.get(i).startMs <= posMs) {
+                idx = i;
+            } else {
+                break;
+            }
+        }
+        return idx;
+    }
+
+    /**
+     * Jumps to the next (dir=1) or previous (dir=-1) chapter.
+     * @return false when the file has no chapters or there is no next chapter
+     */
+    private boolean jumpChapter(int dir) {
+        if (chapters.isEmpty() || mediaPlayer == null) {
+            return false;
+        }
+        int pos = mediaPlayer.getCurrentPosition();
+        int idx = chapterIndexAt(pos);
+        int target;
+        if (dir > 0) {
+            if (idx + 1 >= chapters.size()) {
+                return false;
+            }
+            target = idx + 1;
+        } else {
+            // more than 3 s into the chapter: restart it, otherwise go to the previous one
+            if (pos - chapters.get(idx).startMs > 3000 || idx == 0) {
+                target = idx;
+            } else {
+                target = idx - 1;
+            }
+        }
+        mediaPlayer.seekTo((int) chapters.get(target).startMs);
+        String title = chapters.get(target).title;
+        android.widget.Toast.makeText(this,
+                (target + 1) + "/" + chapters.size() + (title.isEmpty() ? "" : " - " + title),
+                android.widget.Toast.LENGTH_SHORT).show();
+        updateProgress();
+        return true;
     }
 
     @Override
@@ -441,14 +586,28 @@ public class NowPlayingActivity extends BaseActivity {
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
+            com.kidz.y1.utils.Sfx.play();
+            if (longSeekDone) {
+                longSeekDone = false;
+                return true;
+            }
             if (mediaPlayer != null) {
-                seekForward(Constants.SEEK_STEP_SECONDS);
+                if (!jumpChapter(1)) {
+                    seekForward(Constants.SEEK_STEP_SECONDS);
+                }
             }
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+            com.kidz.y1.utils.Sfx.play();
+            if (longSeekDone) {
+                longSeekDone = false;
+                return true;
+            }
             if (mediaPlayer != null) {
-                seekBackward(Constants.SEEK_STEP_SECONDS);
+                if (!jumpChapter(-1)) {
+                    seekBackward(Constants.SEEK_STEP_SECONDS);
+                }
             }
             return true;
         }

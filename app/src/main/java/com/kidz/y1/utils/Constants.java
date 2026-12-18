@@ -23,6 +23,38 @@ public class Constants {
     public static final String KIDZ_DIRECTORY_NAME = "Kidz";
     public static final String ID3_PREFIX = "id3:";
     public static final String MP3_EXTENSION = ".mp3";
+    // Audio formats Android 4.2's MediaPlayer can decode (stories are often .m4a / .m4b)
+    public static final String[] AUDIO_EXTENSIONS = {".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".flac", ".wav"};
+    // Image file names (without extension) accepted INSIDE a folder as its cover
+    public static final String[] COVER_FILE_NAMES = {"cover", "folder"};
+
+    /** True when the file name has one of the supported audio extensions. */
+    public static boolean isAudioFile(String fileName) {
+        if (fileName == null) {
+            return false;
+        }
+        String lower = fileName.toLowerCase();
+        for (String ext : AUDIO_EXTENSIONS) {
+            if (lower.endsWith(ext)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Removes a supported audio extension from the file name (unchanged otherwise). */
+    public static String stripAudioExtension(String fileName) {
+        if (fileName == null) {
+            return null;
+        }
+        String lower = fileName.toLowerCase();
+        for (String ext : AUDIO_EXTENSIONS) {
+            if (lower.endsWith(ext)) {
+                return fileName.substring(0, fileName.length() - ext.length());
+            }
+        }
+        return fileName;
+    }
     public static final String HIDDEN_FILE_PREFIX = "._";
 
     // Image Extensions
@@ -51,9 +83,9 @@ public class Constants {
 
     // Cover Flow Constants
     public static final float COVER_SPACING_RATIO = 0.1f;
-    public static final float COVER_SCALE_MIN = 0.75f;
+    public static final float COVER_SCALE_MIN = 0.8f;
     public static final float COVER_ALPHA_MIN = 0.3f;
-    public static final float COVER_ROTATION_MULTIPLIER = 45f;
+    public static final float COVER_ROTATION_MULTIPLIER = 0f;
     public static final int COVER_PRELOAD_RANGE = 2;
     public static final int COVER_VISIBILITY_THRESHOLD = 1;
 

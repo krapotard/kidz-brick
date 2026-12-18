@@ -2,6 +2,8 @@ package com.kidz.y1.views;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
@@ -40,6 +42,7 @@ public class CoverFlowView extends ViewGroup {
     private int cornerRadius;
     private RequestOptions cachedRequestOptions;
     private boolean requestOptionsInitialized = false;
+    private boolean numbered = false;
 
     public interface OnCoverSelectedListener {
         void onCoverSelected(int index);
@@ -99,10 +102,12 @@ public class CoverFlowView extends ViewGroup {
         for (File dataSource : dataSources) {
             CoverItem item = new CoverItem();
             item.dataSource = dataSource;
-            item.imagePath = ImageHelper.findImagePath(dataSource, imageType);
+            // Numbered mode: a track keeps its own cover if it has one next to the file, else a brick number
+            item.imagePath = numbered ? ImageHelper.findSidecarCover(dataSource)
+                    : ImageHelper.findImagePath(dataSource, imageType);
             ImageView imageView = new ImageView(getContext());
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imageView.setBackgroundColor(0xFF000000);
+            imageView.setBackgroundColor(numbered && item.imagePath == null ? 0x00000000 : 0xFF000000);
             imageView.setImageDrawable(null);
             imageView.setLayoutParams(new LayoutParams(coverSize, coverSize));
             item.imageView = imageView;
@@ -128,12 +133,21 @@ public class CoverFlowView extends ViewGroup {
         }
     }
 
+    /** When true, covers are drawn as LEGO-brick numbers (1, 2, 3...) instead of loaded images. */
+    public void setNumbered(boolean numbered) {
+        this.numbered = numbered;
+    }
+
     private void loadCover(int index) {
         if (index < 0 || index >= covers.size()) {
             return;
         }
 
         CoverItem item = covers.get(index);
+        if (numbered && item.imagePath == null) {
+            item.imageView.setImageBitmap(com.kidz.y1.utils.BrickNumber.render(index + 1, coverSize));
+            return;
+        }
         if (item.imagePath == null) {
             // Load null to trigger error fallback (ic_no_cover)
             RequestOptions options = getRequestOptions();
@@ -351,9 +365,67 @@ public class CoverFlowView extends ViewGroup {
         view.setScaleY(scale);
         float rotation = position * Constants.COVER_ROTATION_MULTIPLIER * (1.0f - absPosition * 0.3f);
         view.setRotationY(rotation);
-        float alpha = 1.0f - (absPosition * 0.5f);
+        float alpha = 1.0f - (absPosition * 0.3f);
         alpha = Math.max(Constants.COVER_ALPHA_MIN, Math.min(1.0f, alpha));
         view.setAlpha(alpha);
+    }
+
+    private final Paint brickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF brickRect = new RectF();
+
+    /** Brick look behind each cover: studs on top, dark 3D edge below, white frame on the selection. */
+    @Override
+    protected void dispatchDraw(Canvas c) {
+        float s = Math.max(0.7f, getWidth() / 480f);
+        for (int i = 0; i < covers.size(); i++) {
+            View v = covers.get(i).imageView;
+            if (v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0) {
+                continue;
+            }
+            if (numbered && covers.get(i).imagePath == null) {
+                continue; // brick numbers sit directly on the base plate: no dark brick, studs or frame behind
+            }
+            float sc = v.getScaleX();
+            float cx = (v.getLeft() + v.getRight()) / 2f;
+            float cy = (v.getTop() + v.getBottom()) / 2f;
+            float hw = v.getWidth() / 2f * sc;
+            float hh = v.getHeight() / 2f * sc;
+            float l = cx - hw, r = cx + hw, t = cy - hh, b = cy + hh;
+            float w = r - l;
+            int a = (int) (v.getAlpha() * 255);
+            float rad = cornerRadius;
+
+            brickPaint.setStyle(Paint.Style.FILL);
+            brickPaint.setColor(0xFF14171B);
+            brickPaint.setAlpha(a);
+            brickRect.set(l, t + 8 * s, r, b + 8 * s);
+            c.drawRoundRect(brickRect, rad, rad, brickPaint);
+
+            int n = w > 140 * s ? 3 : 2;
+            float sw = w * 0.17f, gap = w * 0.06f;
+            float x0 = l + (w - (n * sw + (n - 1) * gap)) / 2f;
+            for (int k = 0; k < n; k++) {
+                float x = x0 + k * (sw + gap);
+                brickPaint.setColor(0xFF14171B);
+                brickPaint.setAlpha(a);
+                brickRect.set(x, t - 11 * s, x + sw, t + 2 * s);
+                c.drawRoundRect(brickRect, 5 * s, 5 * s, brickPaint);
+                brickPaint.setColor(0xFF454B54);
+                brickPaint.setAlpha(a);
+                brickRect.set(x, t - 11 * s, x + sw, t - 1 * s);
+                c.drawRoundRect(brickRect, 5 * s, 5 * s, brickPaint);
+            }
+            if (Math.abs(i - scrollOffset) < 0.5f) {
+                brickPaint.setStyle(Paint.Style.STROKE);
+                brickPaint.setStrokeWidth(4 * s);
+                brickPaint.setColor(0xFFFFFFFF);
+                brickPaint.setAlpha(255);
+                float o = 5 * s;
+                brickRect.set(l - o, t - o, r + o, b + 8 * s + o);
+                c.drawRoundRect(brickRect, rad + o, rad + o, brickPaint);
+            }
+        }
+        super.dispatchDraw(c);
     }
 
     @Override

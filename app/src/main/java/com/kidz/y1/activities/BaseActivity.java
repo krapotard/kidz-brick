@@ -50,6 +50,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected ImageView topBarIcon;
     protected ImageView playPauseIcon;
     protected TextView topBarText;
+    protected TextView topBarCounter;
     protected TextView bottomBarText;
     protected TextView currentTimeText;
     protected TextView totalTimeText;
@@ -108,12 +109,14 @@ public abstract class BaseActivity extends AppCompatActivity {
      */
     private void initializeViews() {
         contentLayout = findViewById(R.id.contentLayout);
+        contentLayout.setBackgroundDrawable(new com.kidz.y1.views.StudBackground());
         topBar = findViewById(R.id.topBar);
         bottomBar = findViewById(R.id.bottomBar);
         volumeIcon = findViewById(R.id.volumeIcon);
         topBarIcon = findViewById(R.id.topBarIcon);
         playPauseIcon = findViewById(R.id.playPauseIcon);
         topBarText = findViewById(R.id.topBarText);
+        topBarCounter = findViewById(R.id.topBarCounter);
         bottomBarText = findViewById(R.id.bottomBarText);
         currentTimeText = findViewById(R.id.currentTimeText);
         totalTimeText = findViewById(R.id.totalTimeText);
