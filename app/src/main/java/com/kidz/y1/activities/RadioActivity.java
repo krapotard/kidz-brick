@@ -53,7 +53,7 @@ public class RadioActivity extends Activity {
     private int selected = 0;
     private volatile boolean scanning = true;
     private volatile boolean closed = false;
-    private String status = "Recherche…";
+    private String status = "";
     private float scanFreq = 87.5f;
     private RadioView view;
 
@@ -66,6 +66,7 @@ public class RadioActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        status = getString(com.kidz.y1.R.string.radio_searching);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         view = new RadioView(this);
         setContentView(view);
@@ -263,7 +264,7 @@ public class RadioActivity extends Activity {
                 stations.addAll(found);
             }
             if (stations.isEmpty()) {
-                status = "Aucune radio trouvée";
+                status = getString(com.kidz.y1.R.string.radio_none);
             } else {
                 status = "";
                 playSelected();
@@ -274,8 +275,8 @@ public class RadioActivity extends Activity {
             logLine("ERREUR: " + t);
             ui.post(new Runnable() {
                 public void run() {
-                    Toast.makeText(RadioActivity.this, "Radio : " + t, Toast.LENGTH_LONG).show();
-                    status = "Erreur radio";
+                    Toast.makeText(RadioActivity.this, getString(com.kidz.y1.R.string.radio_toast, String.valueOf(t)), Toast.LENGTH_LONG).show();
+                    status = getString(com.kidz.y1.R.string.radio_error);
                     view.invalidate();
                 }
             });
@@ -416,7 +417,7 @@ public class RadioActivity extends Activity {
 
             p.setTypeface(Typeface.DEFAULT_BOLD); p.setTextAlign(Paint.Align.LEFT);
             p.setColor(0xFFFFFFFF); p.setTextSize(26 * s);
-            c.drawText("Radio", 20 * s, 40 * s, p);
+            c.drawText(getString(com.kidz.y1.R.string.radio_title), 20 * s, 40 * s, p);
 
             float bw = 300 * s, bh = 150 * s, bx = (w - bw) / 2, by = 70 * s;
             rr(c, bx, by + 6 * s, bw, bh, 18 * s, 0xFF094D22);
@@ -428,7 +429,7 @@ public class RadioActivity extends Activity {
             p.setTextAlign(Paint.Align.CENTER); p.setColor(0xFFFFFFFF);
             if (scanning) {
                 p.setTextSize(30 * s);
-                c.drawText("Recherche…", w / 2, by + 70 * s, p);
+                c.drawText(getString(com.kidz.y1.R.string.radio_searching), w / 2, by + 70 * s, p);
                 p.setTextSize(44 * s);
                 c.drawText(String.format(Locale.ROOT, "%.1f", scanFreq), w / 2, by + 120 * s, p);
             } else if (stations.isEmpty()) {
@@ -439,7 +440,7 @@ public class RadioActivity extends Activity {
                 p.setTextSize(38 * s);
                 c.drawText(st.name, w / 2, by + 75 * s, p);
                 p.setTextSize(30 * s);
-                c.drawText(String.format(Locale.ROOT, "%.1f MHz", st.freq) + (muted ? "  (muet)" : ""), w / 2, by + 120 * s, p);
+                c.drawText(String.format(Locale.ROOT, "%.1f MHz", st.freq) + (muted ? "  " + getString(com.kidz.y1.R.string.radio_muted) : ""), w / 2, by + 120 * s, p);
                 float dx = w / 2 - (stations.size() - 1) * 14 * s;
                 for (int i = 0; i < stations.size(); i++) {
                     p.setColor(i == selected ? 0xFFFFFFFF : 0x5AFFFFFF);

@@ -65,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
         // Self-update: if Kidz/update.apk exists on the storage, install it and stop here
         if (trySelfUpdate()) {
             progressText.setVisibility(View.VISIBLE);
-            progressText.setText("Mise à jour…");
+            progressText.setText(getString(R.string.update_in_progress));
             return;
         }
 
@@ -90,11 +90,11 @@ public class MainActivity extends AppCompatActivity {
             }
             if (!apk.renameTo(done)) {
                 android.widget.Toast.makeText(this,
-                        "Mise à jour impossible : écriture refusée sur le stockage",
+                        getString(R.string.update_write_denied),
                         android.widget.Toast.LENGTH_LONG).show();
                 return false;
             }
-            android.widget.Toast.makeText(this, "Mise à jour de Kidz…",
+            android.widget.Toast.makeText(this, getString(R.string.updating_kidz),
                     android.widget.Toast.LENGTH_LONG).show();
             final String cmd = "pm install -r " + done.getAbsolutePath()
                     + " > " + new File(dir, "update.log").getAbsolutePath() + " 2>&1;"
@@ -119,7 +119,7 @@ public class MainActivity extends AppCompatActivity {
                 // Show "Listing files" message and empty progress bar during collection phase
                 mainHandler.post(() -> {
                     progressText.setVisibility(View.VISIBLE);
-                    progressText.setText("Recherche des fichiers…");
+                    progressText.setText(getString(R.string.searching_files));
                     progressBar.setVisibility(View.VISIBLE);
                     progressBar.setProgress(0);
                 });

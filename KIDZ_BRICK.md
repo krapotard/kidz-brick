@@ -22,7 +22,10 @@ All changes are listed in the git history of this fork. The main ones:
 - **Albums screen**: title, real `n / N` counter, two-line caption (artist / album from the folder name `Artist - Album`).
 - **USB behaviour**: plugging in shows the stock Android storage screen; unplugging returns to Kidz.
 - A short "plop" navigation sound (the dry system key tick is muted).
-- French strings.
+- **Languages**: English, French and Spanish, with a "Language" line at the bottom of the settings screen.
+  Until one is chosen, the system language is used (English if it is not one of the three).
+  To add a language: add its code and name in `utils/Lang.java` and a `res/values-xx/strings.xml`.
+- The carousel always opens on **Music** after power-on.
 - Optional self-update: put an `update.apk` in the `Kidz` folder of the card.
 
 ## Design choices, and what is left out on purpose
@@ -40,7 +43,7 @@ screen, no device list, nothing to get lost in.
   identical thumbnails;
 - no pointless clicks: an album with one track plays straight away, and Back skips the empty list too;
 - audiobooks resume where they stopped; the settings screen has a volume cap;
-- a short, soft "plop" confirms each move, and Android's dry key tick is muted;
+- a short, soft "plop" confirms each move, and Android's dry key tick is muted, even right after power-on;
 - plugging the Y1 into a computer shows the stock Android interface, **including Android's own settings**, so a
   parent can still reach them there; unplugging brings the child back into Kidz. On a plain mains charger,
   Kidz stays on screen.
@@ -62,6 +65,9 @@ scans the band once, reads each station's RDS name, and **keeps only the station
 - The FM antenna is the headphone cable: the radio needs wired headphones plugged in.
 
 ## Folder layout on the SD card
+
+Profile folders keep their names whatever the interface language: Kidz looks for `Musique`, `Music` or `Música`
+for the first tile, and `Histoires`, `Stories` or `Historias` for the second, and uses the first one that exists.
 
 ```
 Kidz/

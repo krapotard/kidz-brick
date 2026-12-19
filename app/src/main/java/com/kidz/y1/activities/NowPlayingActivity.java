@@ -149,7 +149,7 @@ public class NowPlayingActivity extends BaseActivity {
         playPauseIcon.setVisibility(View.GONE);
         topBarIcon.setVisibility(View.GONE);
         topBarText.setVisibility(View.VISIBLE);
-        topBarText.setText("Lecture");
+        topBarText.setText(getString(com.kidz.y1.R.string.now_playing));
         topBarText.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
         topBarText.setPadding((int) (16 * getResources().getDisplayMetrics().density), 0, 0, 0);
     }
@@ -242,7 +242,7 @@ public class NowPlayingActivity extends BaseActivity {
      */
     private boolean validateTrackFile() {
         if (trackFile == null || !trackFile.exists()) {
-            showError("Fichier introuvable");
+            showError(getString(com.kidz.y1.R.string.file_not_found));
             return false;
         }
         return true;
@@ -323,7 +323,7 @@ public class NowPlayingActivity extends BaseActivity {
     private void handlePlaybackError(Exception e) {
         android.util.Log.e("NowPlayingActivity", "Playback error: " + e.getMessage(), e);
         releaseMediaPlayer();
-        showError("Format non pris en charge");
+        showError(getString(com.kidz.y1.R.string.format_unsupported));
     }
 
     private void showError(String errorMessage) {
@@ -358,7 +358,7 @@ public class NowPlayingActivity extends BaseActivity {
             if (!chapters.isEmpty()) {
                 int idx = chapterIndexAt(pos);
                 String ct = chapters.get(idx).title;
-                String name = (ct == null || ct.isEmpty()) ? "Chapitre " + (idx + 1) : ct;
+                String name = (ct == null || ct.isEmpty()) ? getString(com.kidz.y1.R.string.chapter_n, idx + 1) : ct;
                 lecture.setTexts(name, (idx + 1) + " / " + chapters.size() + "  ·  "
                         + (albumDirectory != null ? albumDirectory.getName() : ""));
             }

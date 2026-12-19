@@ -1,4 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kidz-Y1</string>
+
+    <!-- Home -->
+    <string name="home_title">Home</string>
+    <string name="tile_music">Music</string>
+    <string name="tile_stories">Stories</string>
+    <string name="tile_radio">Radio</string>
+    <string name="tile_settings">Settings</string>
+    <string name="tile_shutdown">Power off</string>
+    <string name="shutdown_again">Press again to power off</string>
+    <string name="airplane_error">Airplane mode: %1$s</string>
+    <string name="shutdown_failed">Cannot power off: %1$s</string>
+
+    <!-- Start-up and update -->
+    <string name="initializing">Initializing Kidz</string>
+    <string name="update_in_progress">Updating…</string>
+    <string name="update_write_denied">Update failed: storage write denied</string>
+    <string name="updating_kidz">Updating Kidz…</string>
+    <string name="searching_files">Looking for files…</string>
+
+    <!-- Lists -->
+    <string name="albums_title">Albums</string>
+    <string name="albums_none">No album found</string>
+    <string name="profile_dir_invalid">Invalid profile folder</string>
+    <string name="profiles_none">No profile found</string>
+    <string name="profile_not_chosen">No profile selected</string>
+    <string name="kidz_folder_missing">Kidz folder not found</string>
+    <string name="tracks_none">No track found</string>
+    <string name="folder_unreadable">(folder unreadable)</string>
+    <string name="files_count">%1$d file(s)</string>
+
+    <!-- Player -->
+    <string name="now_playing">Now playing</string>
+    <string name="file_not_found">File not found</string>
+    <string name="format_unsupported">Unsupported format</string>
+    <string name="chapter_n">Chapter %1$d</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="set_brightness">Brightness</string>
+    <string name="set_volume">Maximum volume</string>
+    <string name="set_sleep">Screen sleep</string>
+    <string name="set_timer">Auto power-off</string>
+    <string name="set_language">Language</string>
+    <string name="timer_never">Never</string>
+    <string name="settings_help">Wheel: change   Previous / Next: line   Back: exit</string>
+
+    <!-- Radio -->
+    <string name="radio_title">Radio</string>
+    <string name="radio_searching">Searching…</string>
+    <string name="radio_none">No station found</string>
+    <string name="radio_error">Radio error</string>
+    <string name="radio_toast">Radio: %1$s</string>
+    <string name="radio_muted">(muted)</string>
 </resources>

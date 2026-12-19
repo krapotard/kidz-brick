@@ -117,16 +117,16 @@ public class TracksActivity extends CoverFlowActivity {
     @Override
     protected String getEmptyMessage() {
         // Diagnostic: show what Kidz actually sees in the folder
-        StringBuilder sb = new StringBuilder("Aucune piste trouvée");
+        StringBuilder sb = new StringBuilder(getString(com.kidz.y1.R.string.tracks_none));
         try {
             if (album != null && album.getDirectory() != null) {
                 File dir = album.getDirectory();
                 File[] files = dir.listFiles();
                 sb.append("\n").append(dir.getName());
                 if (files == null) {
-                    sb.append("\n(dossier illisible)");
+                    sb.append("\n").append(getString(com.kidz.y1.R.string.folder_unreadable));
                 } else {
-                    sb.append("\n").append(files.length).append(" fichier(s)");
+                    sb.append("\n").append(getString(com.kidz.y1.R.string.files_count, files.length));
                     int shown = 0;
                     for (File f : files) {
                         if (shown++ >= 3) { break; }

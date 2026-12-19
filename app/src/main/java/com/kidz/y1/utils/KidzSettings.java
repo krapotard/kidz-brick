@@ -17,7 +17,7 @@ public final class KidzSettings {
     public static final String[] SLEEP_LABEL = {"15 s", "30 s", "1 min", "2 min", "5 min"};
     public static final int[] VOL_PCT = {30, 45, 60, 80, 100};
     public static final int[] TIMER_MIN = {0, 15, 30, 45, 60, 90};
-    public static final String[] TIMER_LABEL = {"Jamais", "15 min", "30 min", "45 min", "1 h", "1 h 30"};
+    public static final String[] TIMER_LABEL = {"-", "15 min", "30 min", "45 min", "1 h", "1 h 30"};
 
     private KidzSettings() { }
 
@@ -84,7 +84,7 @@ public final class KidzSettings {
             Object pm = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
             pm.getClass().getMethod("shutdown", boolean.class, boolean.class).invoke(pm, false, false);
         } catch (Throwable t) {
-            android.widget.Toast.makeText(c, "Extinction impossible : " + t, android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(c, Lang.s(com.kidz.y1.R.string.shutdown_failed, String.valueOf(t)),android.widget.Toast.LENGTH_LONG).show();
         }
     }
 }

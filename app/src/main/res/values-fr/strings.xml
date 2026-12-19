@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accueil -->
+    <string name="home_title">Accueil</string>
+    <string name="tile_music">Musique</string>
+    <string name="tile_stories">Histoires</string>
+    <string name="tile_radio">Radio</string>
+    <string name="tile_settings">Réglages</string>
+    <string name="tile_shutdown">Éteindre</string>
+    <string name="shutdown_again">Encore pour éteindre</string>
+    <string name="airplane_error">Mode avion : %1$s</string>
+    <string name="shutdown_failed">Extinction impossible : %1$s</string>
+
+    <!-- Démarrage et mise à jour -->
+    <string name="initializing">Démarrage de Kidz</string>
+    <string name="update_in_progress">Mise à jour…</string>
+    <string name="update_write_denied">Mise à jour impossible : écriture refusée sur le stockage</string>
+    <string name="updating_kidz">Mise à jour de Kidz…</string>
+    <string name="searching_files">Recherche des fichiers…</string>
+
+    <!-- Listes -->
+    <string name="albums_title">Albums</string>
+    <string name="albums_none">Aucun album trouvé</string>
+    <string name="profile_dir_invalid">Dossier de profil invalide</string>
+    <string name="profiles_none">Aucun profil trouvé</string>
+    <string name="profile_not_chosen">Aucun profil choisi</string>
+    <string name="kidz_folder_missing">Dossier Kidz introuvable</string>
+    <string name="tracks_none">Aucune piste trouvée</string>
+    <string name="folder_unreadable">(dossier illisible)</string>
+    <string name="files_count">%1$d fichier(s)</string>
+
+    <!-- Lecture -->
+    <string name="now_playing">Lecture</string>
+    <string name="file_not_found">Fichier introuvable</string>
+    <string name="format_unsupported">Format non pris en charge</string>
+    <string name="chapter_n">Chapitre %1$d</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="set_brightness">Luminosité</string>
+    <string name="set_volume">Volume maximum</string>
+    <string name="set_sleep">Veille de l\'écran</string>
+    <string name="set_timer">Arrêt automatique</string>
+    <string name="set_language">Langue</string>
+    <string name="timer_never">Jamais</string>
+    <string name="settings_help">Molette : changer   Précédent / Suivant : ligne   Retour : sortir</string>
+
+    <!-- Radio -->
+    <string name="radio_title">Radio</string>
+    <string name="radio_searching">Recherche…</string>
+    <string name="radio_none">Aucune radio trouvée</string>
+    <string name="radio_error">Erreur radio</string>
+    <string name="radio_toast">Radio : %1$s</string>
+    <string name="radio_muted">(muet)</string>
+</resources>

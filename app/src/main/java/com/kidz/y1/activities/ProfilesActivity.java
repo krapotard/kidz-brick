@@ -106,7 +106,7 @@ public class ProfilesActivity extends CoverFlowActivity {
         if (viewModel != null) {
             return viewModel.getEmptyMessage();
         }
-        return "Aucun profil trouvé";
+        return getString(com.kidz.y1.R.string.profiles_none);
     }
 
     @Override

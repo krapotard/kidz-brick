@@ -27,7 +27,13 @@ import java.io.File;
 
 /** Home screen: three big brick tiles (Musique, Histoires, Radio). */
 public class HomeActivity extends Activity {
-    private static final String[] LABELS = {"Musique", "Histoires", "Radio", "Réglages", "Éteindre"};
+    private static final int[] LABEL_IDS = {com.kidz.y1.R.string.tile_music, com.kidz.y1.R.string.tile_stories,
+            com.kidz.y1.R.string.tile_radio, com.kidz.y1.R.string.tile_settings, com.kidz.y1.R.string.tile_shutdown};
+    private static final int TILE_COUNT = 5;
+    /** True until the first Home screen of this process is created, i.e. after every power-on. */
+    private static boolean firstLaunchInProcess = true;
+
+    private String label(int i) { return getString(LABEL_IDS[i]); }
     private static final int[] COLORS = {0xFF1F6FD0, 0xFFFF8A1F, 0xFF0F7A36, 0xFFE8413F, 0xFF5A6270};
     private static final int[] DARKS = {0xFF123F7A, 0xFFA85708, 0xFF094D22, 0xFF8F1F1D, 0xFF343A44};
     private static final String PREFS = "kidz_home";
@@ -48,9 +54,10 @@ public class HomeActivity extends Activity {
             getSharedPreferences("kidz_usb", Context.MODE_PRIVATE).edit().putBoolean("connected", c).commit();
         } catch (Throwable ignore) { }
         selected = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("selected", 0);
-        if (selected < 0 || selected >= LABELS.length) {
-            selected = 0;
+        if (selected < 0 || selected >= TILE_COUNT || firstLaunchInProcess) {
+            selected = 0; // a fresh start (power on) always opens on "Musique"
         }
+        firstLaunchInProcess = false;
         Sfx.init(this);
         KidzSettings.applyAll(this);
         view = new HomeView(this);
@@ -93,12 +100,12 @@ public class HomeActivity extends Activity {
                 sendBroadcast(i);
             }
         } catch (Throwable t) {
-            Toast.makeText(this, "Mode avion : " + t, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(com.kidz.y1.R.string.airplane_error, String.valueOf(t)), Toast.LENGTH_LONG).show();
         }
     }
 
     private void move(int dir) {
-        selected = (selected + dir + LABELS.length) % LABELS.length;
+        selected = (selected + dir + TILE_COUNT) % TILE_COUNT;
         shutdownArmedUntil = 0;
         Sfx.play();
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("selected", selected).apply();
@@ -125,7 +132,14 @@ public class HomeActivity extends Activity {
             return;
         }
         File kidz = new File(Environment.getExternalStorageDirectory(), Constants.KIDZ_DIRECTORY_NAME);
-        File profile = new File(kidz, LABELS[index]);
+        // The folders on the card keep their names whatever the interface language:
+        // Musique / Histoires, or their English or Spanish equivalents if those exist instead.
+        String[] names = com.kidz.y1.utils.Lang.profileFolders(index);
+        File profile = new File(kidz, names[0]);
+        for (String n : names) {
+            File f = new File(kidz, n);
+            if (f.isDirectory()) { profile = f; break; }
+        }
         startActivity(NavigationHelper.createAlbumsIntent(this, profile, index));
     }
 
@@ -182,10 +196,10 @@ public class HomeActivity extends Activity {
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextAlign(Paint.Align.LEFT);
             p.setTextSize(22 * s);
-            c.drawText("Accueil", 16 * s, 27 * s, p);
+            c.drawText(getString(com.kidz.y1.R.string.home_title), 16 * s, 27 * s, p);
             drawBattery(c, w - 16 * s - 34 * s, 11 * s, s);
 
-            int n = LABELS.length;
+            int n = TILE_COUNT;
             int prev = (selected + n - 1) % n;
             int next = (selected + 1) % n;
 
@@ -217,12 +231,12 @@ public class HomeActivity extends Activity {
             p.setTextAlign(Paint.Align.CENTER);
             float ls = labelSize;
             p.setTextSize(ls);
-            while (p.measureText(LABELS[selected]) > w * 0.9f && ls > 12) {
+            while (p.measureText(label(selected)) > w * 0.9f && ls > 12) {
                 ls -= 1;
                 p.setTextSize(ls);
             }
-            String shown = LABELS[selected];
-            if (selected == 4 && shutdownArmedUntil > System.currentTimeMillis()) shown = "Encore pour éteindre";
+            String shown = label(selected);
+            if (selected == 4 && shutdownArmedUntil > System.currentTimeMillis()) shown = getString(com.kidz.y1.R.string.shutdown_again);
             while (p.measureText(shown) > w * 0.9f && ls > 12) {
                 ls -= 1;
                 p.setTextSize(ls);

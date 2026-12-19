@@ -12,11 +12,14 @@ import android.view.View;
 import android.view.WindowManager;
 
 import com.kidz.y1.utils.KidzSettings;
+import com.kidz.y1.utils.Lang;
 import com.kidz.y1.utils.Sfx;
 
 /** Réglages for the child: wheel changes the value, previous/next change the line. */
 public class SettingsActivity extends Activity {
-    private static final String[] TITLES = {"Luminosité", "Volume maximum", "Veille de l'écran", "Arrêt automatique"};
+    private static final int[] TITLE_IDS = {com.kidz.y1.R.string.set_brightness, com.kidz.y1.R.string.set_volume,
+            com.kidz.y1.R.string.set_sleep, com.kidz.y1.R.string.set_timer, com.kidz.y1.R.string.set_language};
+    private static final int ROWS = 5;
     private int row = 0;
     private SettingsView view;
 
@@ -33,7 +36,8 @@ public class SettingsActivity extends Activity {
             case 0: return KidzSettings.brightnessIndex(this);
             case 1: return KidzSettings.volumeIndex(this);
             case 2: return KidzSettings.sleepIndex(this);
-            default: return KidzSettings.timerIndex(this);
+            case 3: return KidzSettings.timerIndex(this);
+            default: return Lang.index(this);
         }
     }
 
@@ -42,7 +46,8 @@ public class SettingsActivity extends Activity {
             case 0: return KidzSettings.BRIGHT.length;
             case 1: return KidzSettings.VOL_PCT.length;
             case 2: return KidzSettings.SLEEP_MS.length;
-            default: return KidzSettings.TIMER_MIN.length;
+            case 3: return KidzSettings.TIMER_MIN.length;
+            default: return Lang.CODES.length;
         }
     }
 
@@ -52,7 +57,8 @@ public class SettingsActivity extends Activity {
             case 0: return null; // drawn as segments
             case 1: return KidzSettings.VOL_PCT[i] + " %";
             case 2: return KidzSettings.SLEEP_LABEL[i];
-            default: return KidzSettings.TIMER_LABEL[i];
+            case 3: return i == 0 ? getString(com.kidz.y1.R.string.timer_never) : KidzSettings.TIMER_LABEL[i];
+            default: return Lang.NAMES[i];
         }
     }
 
@@ -60,9 +66,11 @@ public class SettingsActivity extends Activity {
         int n = count(row);
         int v = Math.max(0, Math.min(n - 1, idx(row) + d));
         if (v == idx(row)) return;
-        String[] keys = {"bright", "volmax", "sleep", "timer"};
+        String[] keys = {"bright", "volmax", "sleep", "timer", "lang"};
         KidzSettings.set(this, keys[row], v);
-        if (row == 3) {
+        if (row == 4) {
+            Lang.apply(this); // texts are drawn from resources each time: the new language shows at once
+        } else if (row == 3) {
             KidzSettings.scheduleShutdown(this, KidzSettings.TIMER_MIN[v]);
         } else {
             KidzSettings.applyAll(this);
@@ -80,9 +88,9 @@ public class SettingsActivity extends Activity {
     public boolean onKeyUp(int keyCode, KeyEvent e) {
         switch (keyCode) {
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                row = (row + TITLES.length - 1) % TITLES.length; Sfx.play(); view.invalidate(); return true;
+                row = (row + ROWS - 1) % ROWS; Sfx.play(); view.invalidate(); return true;
             case KeyEvent.KEYCODE_MEDIA_NEXT:
-                row = (row + 1) % TITLES.length; Sfx.play(); view.invalidate(); return true;
+                row = (row + 1) % ROWS; Sfx.play(); view.invalidate(); return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_UP:
                 change(-1); return true;
@@ -120,10 +128,10 @@ public class SettingsActivity extends Activity {
             p.setTextAlign(Paint.Align.LEFT);
             p.setColor(0xFFFFFFFF);
             p.setTextSize(26 * s);
-            c.drawText("Réglages", 20 * s, 38 * s, p);
+            c.drawText(getString(com.kidz.y1.R.string.settings_title), 20 * s, 38 * s, p);
 
-            float rowH = 58 * s, top = 56 * s, gap = 10 * s;
-            for (int i = 0; i < TITLES.length; i++) {
+            float rowH = 46 * s, top = 52 * s, gap = 8 * s;
+            for (int i = 0; i < ROWS; i++) {
                 float y = top + i * (rowH + gap);
                 boolean sel = i == row;
                 rr(c, 20 * s, y + 5 * s, w - 40 * s, rowH, 14 * s, sel ? 0xFF8F1F1D : 0xFF2B3037);
@@ -131,25 +139,28 @@ public class SettingsActivity extends Activity {
                 p.setTextAlign(Paint.Align.LEFT);
                 p.setColor(0xFFFFFFFF);
                 p.setTextSize(22 * s);
-                c.drawText(TITLES[i], 36 * s, y + 36 * s, p);
+                c.drawText(getString(TITLE_IDS[i]), 36 * s, y + 31 * s, p);
                 float vx = w - 40 * s;
                 String lab = label(i);
                 if (lab != null) {
                     p.setTextAlign(Paint.Align.RIGHT);
                     p.setTextSize(24 * s);
-                    c.drawText((sel && idx(i) > 0 ? "‹ " : "  ") + lab + (sel && idx(i) < count(i) - 1 ? " ›" : "  "), vx, y + 37 * s, p);
+                    c.drawText((sel && idx(i) > 0 ? "‹ " : "  ") + lab + (sel && idx(i) < count(i) - 1 ? " ›" : "  "), vx, y + 32 * s, p);
                 } else {
                     int n = count(i), cur = idx(i);
                     for (int k = 0; k < n; k++) {
                         float sw = 18 * s, sx = vx - (n - k) * (sw + 6 * s) + 6 * s;
-                        rr(c, sx, y + 14 * s, sw, 30 * s, 5 * s, k <= cur ? 0xFFFADF3B : 0x55FFFFFF);
+                        rr(c, sx, y + 8 * s, sw, 28 * s, 5 * s, k <= cur ? 0xFFFADF3B : 0x55FFFFFF);
                     }
                 }
             }
             p.setTextAlign(Paint.Align.CENTER);
             p.setTextSize(15 * s);
             p.setColor(0xAAFFFFFF);
-            c.drawText("Molette : changer   Précédent / Suivant : ligne   Retour : sortir", w / 2, h - 12 * s, p);
+            String help = getString(com.kidz.y1.R.string.settings_help);
+            p.setTextSize(15 * s);
+            while (p.measureText(help) > w - 16 * s && p.getTextSize() > 9 * s) p.setTextSize(p.getTextSize() - 0.5f * s);
+            c.drawText(help, w / 2, h - 10 * s, p);
         }
     }
 }

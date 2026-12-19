@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inicio -->
+    <string name="home_title">Inicio</string>
+    <string name="tile_music">Música</string>
+    <string name="tile_stories">Cuentos</string>
+    <string name="tile_radio">Radio</string>
+    <string name="tile_settings">Ajustes</string>
+    <string name="tile_shutdown">Apagar</string>
+    <string name="shutdown_again">Otra vez para apagar</string>
+    <string name="airplane_error">Modo avión: %1$s</string>
+    <string name="shutdown_failed">No se pudo apagar: %1$s</string>
+
+    <!-- Arranque y actualización -->
+    <string name="initializing">Iniciando Kidz</string>
+    <string name="update_in_progress">Actualizando…</string>
+    <string name="update_write_denied">No se pudo actualizar: escritura denegada en el almacenamiento</string>
+    <string name="updating_kidz">Actualizando Kidz…</string>
+    <string name="searching_files">Buscando archivos…</string>
+
+    <!-- Listas -->
+    <string name="albums_title">Álbumes</string>
+    <string name="albums_none">No se encontró ningún álbum</string>
+    <string name="profile_dir_invalid">Carpeta de perfil no válida</string>
+    <string name="profiles_none">No se encontró ningún perfil</string>
+    <string name="profile_not_chosen">Ningún perfil seleccionado</string>
+    <string name="kidz_folder_missing">Carpeta Kidz no encontrada</string>
+    <string name="tracks_none">No se encontró ninguna pista</string>
+    <string name="folder_unreadable">(carpeta ilegible)</string>
+    <string name="files_count">%1$d archivo(s)</string>
+
+    <!-- Reproducción -->
+    <string name="now_playing">Reproducción</string>
+    <string name="file_not_found">Archivo no encontrado</string>
+    <string name="format_unsupported">Formato no compatible</string>
+    <string name="chapter_n">Capítulo %1$d</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="set_brightness">Brillo</string>
+    <string name="set_volume">Volumen máximo</string>
+    <string name="set_sleep">Suspensión de pantalla</string>
+    <string name="set_timer">Apagado automático</string>
+    <string name="set_language">Idioma</string>
+    <string name="timer_never">Nunca</string>
+    <string name="settings_help">Rueda: cambiar   Anterior / Siguiente: línea   Atrás: salir</string>
+
+    <!-- Radio -->
+    <string name="radio_title">Radio</string>
+    <string name="radio_searching">Buscando…</string>
+    <string name="radio_none">No se encontró ninguna emisora</string>
+    <string name="radio_error">Error de radio</string>
+    <string name="radio_toast">Radio: %1$s</string>
+    <string name="radio_muted">(silencio)</string>
+</resources>

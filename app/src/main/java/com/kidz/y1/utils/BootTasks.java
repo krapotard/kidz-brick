@@ -30,11 +30,11 @@ public class BootTasks {
             }
             if (!apk.renameTo(done)) {
                 android.widget.Toast.makeText(ctx,
-                        "Mise à jour impossible : écriture refusée sur le stockage",
+                        Lang.s(com.kidz.y1.R.string.update_write_denied),
                         android.widget.Toast.LENGTH_LONG).show();
                 return false;
             }
-            android.widget.Toast.makeText(ctx, "Mise à jour de Kidz…",
+            android.widget.Toast.makeText(ctx, Lang.s(com.kidz.y1.R.string.updating_kidz),
                     android.widget.Toast.LENGTH_LONG).show();
             final String cmd = "pm install -r " + done.getAbsolutePath()
                     + " > " + new File(dir, "update.log").getAbsolutePath() + " 2>&1;"

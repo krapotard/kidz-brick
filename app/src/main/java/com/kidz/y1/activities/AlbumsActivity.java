@@ -43,7 +43,7 @@ public class AlbumsActivity extends CoverFlowActivity {
             }
             selectedIndex = 0;
             updateDisplay();
-            showErrorMessage("Dossier de profil invalide");
+            showErrorMessage(getString(com.kidz.y1.R.string.profile_dir_invalid));
         }
         
         viewModel.getAlbums().observe(this, this::onAlbumsLoaded);
@@ -100,12 +100,12 @@ public class AlbumsActivity extends CoverFlowActivity {
 
     @Override
     protected String getEmptyMessage() {
-        return "Aucun album trouvé";
+        return getString(com.kidz.y1.R.string.albums_none);
     }
 
     @Override
     protected String getScreenTitle() {
-        return "Albums";
+        return getString(com.kidz.y1.R.string.albums_title);
     }
 
     /** Folder names like "Artiste - Album": artist goes on the small line, album on the big one. */

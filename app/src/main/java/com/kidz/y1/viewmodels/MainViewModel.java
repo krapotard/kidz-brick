@@ -88,9 +88,9 @@ public class MainViewModel extends ViewModel {
     public String getEmptyMessage() {
         Boolean exists = isKidzDirectoryExists.getValue();
         if (exists == null || !exists) {
-            return "Dossier Kidz introuvable";
+            return com.kidz.y1.utils.Lang.s(com.kidz.y1.R.string.kidz_folder_missing);
         }
-        return "Aucun profil trouvé";
+        return com.kidz.y1.utils.Lang.s(com.kidz.y1.R.string.profiles_none);
     }
 
     /**
