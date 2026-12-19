@@ -18,13 +18,16 @@ Perfect for:
 
 ## 📸 Screenshots
 
-Kidz Brick running on the Innioasis Y1 (real 480×360 captures, interface in English).
+Kidz Brick running on the Innioasis Y1 (interface in English).
 
 <p align="center">
-<img src="docs/assets/images/brick/home-music.png" alt="Home: Music" width="270"> <img src="docs/assets/images/brick/home-stories.png" alt="Home: Stories" width="270"> <img src="docs/assets/images/brick/home-radio.png" alt="Home: Radio" width="270"><br>
-<img src="docs/assets/images/brick/albums.png" alt="Albums" width="270"> <img src="docs/assets/images/brick/tracks.png" alt="Tracks as brick numbers" width="270"> <img src="docs/assets/images/brick/now-playing.png" alt="Now playing" width="270"><br>
-<img src="docs/assets/images/brick/home-settings.png" alt="Home: Settings" width="270"> <img src="docs/assets/images/brick/settings-language.png" alt="Settings with the language line" width="270"><br>
-<em>Home carousel · Albums · Tracks numbered with bricks · Now playing · Settings with the language line</em>
+<img src="docs/assets/images/brick/splash.gif" alt="Boot animation" width="260"> <img src="docs/assets/images/brick/carousel.gif" alt="Home carousel" width="260"> <img src="docs/assets/images/brick/now-playing.png" alt="Now playing" width="260"><br>
+<em>Boot animation · Home carousel · Now playing</em>
+</p>
+
+<p align="center">
+<img src="docs/assets/images/brick/views.png" alt="Stories, Radio, Settings, Albums, Tracks and Language views" width="720"><br>
+<em>Stories · Radio · Settings · Albums · Tracks numbered with bricks · Language setting</em>
 </p>
 
 ## 📥 Installation
