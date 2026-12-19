@@ -18,7 +18,7 @@ Perfect for:
 
 ## 📸 Screenshots
 
-Kidz Brick running on the Innioasis Y1 (interface in English).
+Screens from the Innioasis Y1 (interface in English), shown in a device mockup. The sliding of the home carousel is an illustration: on the device, tiles switch instantly.
 
 <p align="center">
 <img src="docs/assets/images/brick/splash.gif" alt="Boot animation" width="260"> <img src="docs/assets/images/brick/carousel.gif" alt="Home carousel" width="260"> <img src="docs/assets/images/brick/now-playing.png" alt="Now playing" width="260"><br>
