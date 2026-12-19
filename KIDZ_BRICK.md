@@ -97,6 +97,9 @@ Android platform key). Kidz Brick therefore ships as a modified `system.img`
 
 ## Build
 
+GitHub Actions builds the APK for every tag starting with `v` (workflow `.github/workflows/build-apk.yml`) and
+attaches it, with its SHA256, to the release of that tag. It can also be started by hand from the Actions tab.
+
 Requires JDK 17, Android SDK (API 34) and Gradle 8.13 (wrapper included). Then `gradlew assembleDebug`.
 The APK is signed with `platform.jks` and only installs as a system app (or over an existing system install).
 
