@@ -18,14 +18,13 @@ Perfect for:
 
 ## 📸 Screenshots
 
-<p align="center">
-  <img src="docs/assets/images/coverflow.png" alt="Coverflow view" width="420"><br>
-  <em>Browse your music with the coverflow view</em>
-</p>
+Kidz Brick running on the Innioasis Y1 (real 480×360 captures, interface in English).
 
 <p align="center">
-  <img src="docs/assets/images/playing.png" alt="Playing view" width="420"><br>
-  <em>Enjoy your music with an intuitive player interface</em>
+<img src="docs/assets/images/brick/home-music.png" alt="Home: Music" width="270"> <img src="docs/assets/images/brick/home-stories.png" alt="Home: Stories" width="270"> <img src="docs/assets/images/brick/home-radio.png" alt="Home: Radio" width="270"><br>
+<img src="docs/assets/images/brick/albums.png" alt="Albums" width="270"> <img src="docs/assets/images/brick/tracks.png" alt="Tracks as brick numbers" width="270"> <img src="docs/assets/images/brick/now-playing.png" alt="Now playing" width="270"><br>
+<img src="docs/assets/images/brick/home-settings.png" alt="Home: Settings" width="270"> <img src="docs/assets/images/brick/settings-language.png" alt="Settings with the language line" width="270"><br>
+<em>Home carousel · Albums · Tracks numbered with bricks · Now playing · Settings with the language line</em>
 </p>
 
 ## 📥 Installation
